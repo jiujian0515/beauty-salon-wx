@@ -71,6 +71,8 @@ export interface ReservationItem {
   reservationNo: string
   /** PENDING_PAYMENT / CONFIRMED / COMPLETED / CANCELLED / EXPIRED / REFUNDING / REFUNDED */
   status: string
+  /** 核销码（仅 CONFIRMED / COMPLETED 时返回，其余状态为 null） */
+  verifyCode?: string | null
   isCourse: boolean
   /** 定金（分）；疗程预约为 0 */
   depositCents: number | string

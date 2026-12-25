@@ -287,6 +287,48 @@
     background-color: #eef2ef;
   }
 
+  &__verify {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    margin-top: 16px;
+    background-color: #f9ebec;
+    border: 1px dashed var(--alm-outline-variant);
+    border-radius: 16px;
+  }
+
+  &__verify-info {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  &__verify-label {
+    color: var(--alm-on-surface-variant);
+    font-size: 20px;
+  }
+
+  &__verify-code {
+    margin-top: 4px;
+    color: var(--alm-secondary);
+    font-family: var(--alm-serif);
+    font-size: 44px;
+    font-weight: 700;
+    letter-spacing: 6px;
+    line-height: 1.2;
+  }
+
+  &__verify-copy {
+    flex-shrink: 0;
+    padding: 8px 18px;
+    margin-left: 16px;
+    color: var(--alm-primary);
+    font-size: 20px;
+    background-color: var(--alm-white);
+    border-radius: 999px;
+  }
+
   &__info {
     padding: 16px 20px;
     margin-top: 8px;

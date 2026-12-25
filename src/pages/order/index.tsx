@@ -199,6 +199,13 @@ export default function OrderListPage() {
     }
   }
 
+  const copyVerifyCode = (code: string) => {
+    Taro.setClipboardData({
+      data: code,
+      success: () => Taro.showToast({ title: `核销码 ${code} 已复制`, icon: 'none' })
+    })
+  }
+
   const goHome = () => switchTab(ROUTES.HOME)
 
   return (
@@ -245,6 +252,7 @@ export default function OrderListPage() {
       {records.map((item) => {
         const meta = statusMeta(item.status)
         const time = formatAppointment(item.appointmentTime)
+        const verifyCode = item.verifyCode
         return (
           <View className='order-card' key={item.reservationId}>
             <View className={`order-card__head order-card__head--${meta.tone}`}>
@@ -257,6 +265,18 @@ export default function OrderListPage() {
 
             <View className='order-card__body'>
               <Text className='order-card__name'>{item.serviceItemName || '服务项目已下架'}</Text>
+
+              {verifyCode ? (
+                <View className='order-card__verify' onClick={() => copyVerifyCode(verifyCode)}>
+                  <View className='order-card__verify-info'>
+                    <Text className='order-card__verify-label'>
+                      {item.status === 'COMPLETED' ? '核销码（已核销）' : '到店核销码'}
+                    </Text>
+                    <Text className='order-card__verify-code'>{verifyCode}</Text>
+                  </View>
+                  <Text className='order-card__verify-copy'>点击复制</Text>
+                </View>
+              ) : null}
 
               <View className='order-card__tags'>
                 {item.serviceItemDurationMinutes ? (
