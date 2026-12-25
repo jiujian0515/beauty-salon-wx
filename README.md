@@ -114,6 +114,7 @@ npm run dev:h5
 
 - `project.config.json` 中 `appid` 为 `touristappid`（游客模式），接入真实小程序时替换为自己的 AppID。
 - 小程序真机调试 / 支付联调需要 HTTPS 域名，并在微信公众平台配置 request 合法域名；本地开发可在开发者工具中勾选「不校验合法域名」。
+- 本地调试小程序请使用 `npm run dev:weapp`（读取 `.env.development` 的完整接口地址）；`npm run build:weapp` 是生产构建，必须先在生产环境变量中配置 `TARO_APP_API_BASE_URL`，否则接口地址为空会报 `request:fail invalid url`。
 - H5 开发环境通过 devServer 将 `/api` 代理到后端（默认 `http://127.0.0.1:8080`，可用 `TARO_APP_API_TARGET` 覆盖）。
 
 ## 6. 可用脚本
@@ -137,7 +138,7 @@ Taro 只会把 **`TARO_APP_` 前缀**的变量注入到客户端代码，切勿�
 
 | 变量 | 作用域 | 说明 |
 |---|---|---|
-| `TARO_APP_API_BASE_URL` | 客户端 | 接口基础地址。留空表示与页面同源，即请求 `/api/v1/...`；H5 生产环境由 Nginx 反向代理 |
+| `TARO_APP_API_BASE_URL` | 客户端 | 接口基础地址。H5 可留空表示与页面同源，即请求 `/api/v1/...`；微信小程序的 `Taro.request` 只接受完整 URL，因此小程序构建必须配置为 `https://...`（本地开发使用 `.env.development` 中的 `http://127.0.0.1:8080`） |
 | `TARO_APP_API_TARGET` | 仅 devServer | H5 开发环境 `/api` 代理目标，不注入客户端 |
 | `TARO_APP_ID` | 构建期 | 可选，按环境切换小程序 AppID |
 

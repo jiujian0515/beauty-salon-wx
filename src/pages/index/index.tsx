@@ -121,7 +121,17 @@ export default function HomePage() {
   }
 
   const openDetail = (service: ServiceItem) => {
-    navigateTo(`${ROUTES.SERVICE_DETAIL}?id=${service.id}`)
+    const query = [
+      `id=${encodeURIComponent(String(service.id))}`,
+      `name=${encodeURIComponent(service.name)}`,
+      `category=${encodeURIComponent(service.category ?? '')}`,
+      `description=${encodeURIComponent(service.description ?? '')}`,
+      `durationMinutes=${encodeURIComponent(String(service.durationMinutes))}`,
+      `priceCents=${encodeURIComponent(String(service.priceCents))}`,
+      `depositCents=${encodeURIComponent(String(service.depositCents))}`,
+      `merchantId=${encodeURIComponent(String(service.merchantId))}`
+    ].join('&')
+    navigateTo(`${ROUTES.SERVICE_DETAIL}?${query}`)
   }
 
   const startBooking = (service: ServiceItem) => {

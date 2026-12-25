@@ -1,4 +1,339 @@
 .service-detail-page {
+  --detail-surface: #fff8f7;
+  --detail-ink: #201a1b;
+  --detail-muted: #746668;
+  --detail-line: #eadbdd;
+  --detail-primary: #9b5d64;
+  --detail-deep: #854e54;
+
+  box-sizing: border-box;
   min-height: 100vh;
-  padding: var(--bs-spacing-md);
+  padding: 28px 40px calc(180px + env(safe-area-inset-bottom));
+  background: var(--detail-surface);
+  color: var(--detail-ink);
+}
+
+.detail-hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 300px;
+  padding: 30px 32px;
+  overflow: hidden;
+  background: linear-gradient(135deg, #f8ebec 0%, #f1dfe0 58%, #e8d2d3 100%);
+  border-radius: 24px;
+
+  &__eyebrow,
+  &__index {
+    position: relative;
+    z-index: 1;
+    color: #854e54;
+    font-size: 19px;
+    letter-spacing: 3px;
+  }
+
+  &__index {
+    align-self: flex-end;
+    color: #806b6d;
+    font-size: 17px;
+    letter-spacing: 2px;
+  }
+
+  &__ornament {
+    position: absolute;
+    top: 50%;
+    right: 64px;
+    width: 170px;
+    height: 170px;
+    border: 1px solid rgb(133 78 84 / 28%);
+    border-radius: 50%;
+    transform: translateY(-50%);
+
+    &::before,
+    &::after {
+      position: absolute;
+      inset: 18px;
+      border: 1px solid rgb(133 78 84 / 20%);
+      border-radius: 50%;
+      content: '';
+    }
+
+    &::after {
+      inset: 38px;
+      background: rgb(255 248 247 / 35%);
+    }
+  }
+
+  &__caption {
+    position: relative;
+    z-index: 1;
+    color: #524344;
+    font-family: 'Songti SC', STSong, Georgia, serif;
+    font-size: 23px;
+    letter-spacing: 2px;
+  }
+}
+
+.detail-card {
+  position: relative;
+  padding: 32px;
+  margin-top: -22px;
+  background: #fff;
+  border: 1px solid rgb(155 93 100 / 12%);
+  border-radius: 22px;
+  box-shadow: 0 12px 32px rgb(44 37 38 / 6%);
+
+  &__topline {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  &__category {
+    padding: 6px 16px;
+    color: var(--detail-deep);
+    font-size: 20px;
+    background: #fef0f1;
+    border-radius: 999px;
+  }
+
+  &__duration {
+    color: var(--detail-muted);
+    font-size: 20px;
+    letter-spacing: 1px;
+  }
+
+  &__name {
+    display: block;
+    margin-top: 24px;
+    font-family: 'Bodoni Moda', 'Songti SC', STSong, Georgia, serif;
+    font-size: 42px;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  &__price-row {
+    display: flex;
+    align-items: baseline;
+    margin-top: 16px;
+    color: var(--detail-deep);
+  }
+
+  &__currency {
+    font-size: 25px;
+    font-weight: 600;
+  }
+
+  &__price {
+    margin-left: 4px;
+    font-size: 42px;
+    font-weight: 600;
+  }
+
+  &__unit {
+    margin-left: 8px;
+    color: var(--detail-muted);
+    font-size: 21px;
+  }
+
+  &__divider {
+    height: 1px;
+    margin: 28px 0 22px;
+    background: var(--detail-line);
+  }
+
+  &__amounts {
+    display: flex;
+    justify-content: space-between;
+  }
+
+  &__amount {
+    display: flex;
+    flex-direction: column;
+
+    &--right {
+      align-items: flex-end;
+    }
+  }
+
+  &__amount-label {
+    color: var(--detail-muted);
+    font-size: 21px;
+  }
+
+  &__amount-value {
+    margin-top: 8px;
+    color: var(--detail-ink);
+    font-size: 26px;
+    font-weight: 600;
+  }
+}
+
+.detail-section {
+  padding: 32px 4px 0;
+
+  &__eyebrow {
+    display: block;
+    color: var(--detail-primary);
+    font-size: 17px;
+    letter-spacing: 3px;
+  }
+
+  &__title {
+    display: block;
+    margin-top: 8px;
+    font-family: 'Bodoni Moda', 'Songti SC', STSong, Georgia, serif;
+    font-size: 30px;
+    font-weight: 600;
+  }
+
+  &__description {
+    display: block;
+    margin-top: 14px;
+    color: var(--detail-muted);
+    font-size: 24px;
+    line-height: 1.8;
+    white-space: pre-wrap;
+  }
+
+  &--care {
+    padding: 30px 28px;
+    margin-top: 32px;
+    background: #fff;
+    border: 1px solid rgb(155 93 100 / 10%);
+    border-radius: 20px;
+  }
+}
+
+.detail-note {
+  display: flex;
+  align-items: flex-start;
+  margin-top: 22px;
+
+  &__mark {
+    flex-shrink: 0;
+    margin-right: 14px;
+    color: var(--detail-primary);
+    font-size: 19px;
+    letter-spacing: 1px;
+  }
+
+  &__text {
+    color: var(--detail-muted);
+    font-size: 22px;
+    line-height: 1.65;
+  }
+}
+
+.detail-assurance {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 30px 0 4px;
+
+  &__icon {
+    margin-right: 10px;
+    color: var(--detail-primary);
+    font-size: 22px;
+  }
+
+  &__text {
+    color: var(--detail-muted);
+    font-size: 20px;
+    letter-spacing: 1px;
+  }
+}
+
+.detail-bar {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 40px calc(18px + env(safe-area-inset-bottom));
+  background: rgb(255 248 247 / 96%);
+  box-shadow: 0 -8px 24px rgb(44 37 38 / 5%);
+
+  &__price {
+    display: flex;
+    flex-direction: column;
+  }
+
+  &__label {
+    color: var(--detail-muted);
+    font-size: 19px;
+  }
+
+  &__amount {
+    margin-top: 4px;
+    color: var(--detail-deep);
+    font-size: 29px;
+    font-weight: 600;
+  }
+
+  &__button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 290px;
+    padding: 20px 30px;
+    color: #fff;
+    background: var(--detail-primary);
+    border-radius: 999px;
+
+    &:active {
+      background: var(--detail-deep);
+    }
+  }
+
+  &__button-text {
+    font-size: 25px;
+    font-weight: 600;
+    letter-spacing: 2px;
+  }
+
+  &__arrow {
+    margin-left: 12px;
+    font-size: 25px;
+  }
+}
+
+.detail-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 220px;
+  text-align: center;
+
+  &__title {
+    font-size: 32px;
+    font-weight: 600;
+  }
+
+  &__description {
+    margin-top: 18px;
+    color: var(--detail-muted);
+    font-size: 23px;
+    line-height: 1.6;
+  }
+
+  &__button {
+    padding: 18px 42px;
+    margin-top: 38px;
+    color: #fff;
+    background: var(--detail-primary);
+    border-radius: 999px;
+
+    &:active {
+      background: var(--detail-deep);
+    }
+  }
+
+  &__button-text {
+    font-size: 23px;
+  }
 }

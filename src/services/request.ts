@@ -31,7 +31,18 @@ export class ApiError extends Error {
 }
 
 function resolveUrl(url: string): string {
-  return /^https?:\/\//i.test(url) ? url : `${API_BASE_URL}${url}`
+  if (/^https?:\/\//i.test(url)) {
+    return url
+  }
+  if (!API_BASE_URL) {
+    // 小程序端没有同源概念，相对路径会直接触发 request:fail invalid url
+    if (process.env.TARO_ENV === 'weapp') {
+      throw new ApiError(-1, '接口地址未配置，请检查 TARO_APP_API_BASE_URL')
+    }
+    return url
+  }
+  const base = API_BASE_URL.replace(/\/$/, '')
+  return `${base}${url.startsWith('/') ? url : `/${url}`}`
 }
 
 function isApiResponse(value: unknown): value is ApiResponse<unknown> {
@@ -57,10 +68,11 @@ export async function request<T = unknown>(options: RequestOptions): Promise<T> 
 
   let statusCode = 0
   let body: unknown
+  const requestUrl = resolveUrl(url)
 
   try {
     const res = await Taro.request({
-      url: resolveUrl(url),
+      url: requestUrl,
       method,
       data,
       timeout,
