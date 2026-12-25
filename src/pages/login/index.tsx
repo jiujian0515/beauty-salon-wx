@@ -1,26 +1,37 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Taro from '@tarojs/taro'
 import { Button, Image, Input, Text, View } from '@tarojs/components'
 import type { BaseEventOrig, ButtonProps } from '@tarojs/components'
 import logo from '@/assets/logo.png'
 import { ROUTES } from '@/constants/routes'
-import { fetchCurrentCustomer, loginByPassword, loginByWechatPhone } from '@/services/api'
+import {
+  fetchCurrentCustomer,
+  loginByPassword,
+  loginByWechatPhone,
+  registerCustomer,
+  sendRegisterSmsCode
+} from '@/services/api'
 import { useAuthStore } from '@/store/auth'
 import { navigateBack, switchTab } from '@/utils/navigation'
 import './index.scss'
 
 type LoginMode = 'password' | 'wechat'
+type LoginView = 'login' | 'register'
 
 const PHONE_PATTERN = /^1[3-9]\d{9}$/
+const SMS_CODE_PATTERN = /^\d{6}$/
+const CODE_RESEND_SECONDS = 60
+const PASSWORD_MIN_LENGTH = 6
+const PASSWORD_MAX_LENGTH = 32
 const IS_WEAPP = process.env.TARO_ENV === 'weapp'
 
 function toast(title: string) {
   Taro.showToast({ title, icon: 'none' })
 }
 
-/** 登录成功后优先返回来源页；没有来源页（直接 reLaunch 到登录页）则回首页 */
-function leaveLoginPage() {
-  Taro.showToast({ title: '登录成功', icon: 'success', duration: 600 })
+/** 登录/注册成功后优先返回来源页；没有来源页（直接 reLaunch 到登录页）则回首页 */
+function leaveLoginPage(message = '登录成功') {
+  Taro.showToast({ title: message, icon: 'success', duration: 600 })
   setTimeout(() => {
     if (Taro.getCurrentPages().length > 1) {
       navigateBack()
@@ -59,13 +70,35 @@ async function persistSession(token: string, fallbackPhone = '') {
 
 export default function LoginPage() {
   const [mode, setMode] = useState<LoginMode>('password')
+  const [view, setView] = useState<LoginView>('login')
   const [phone, setPhone] = useState('17773026623')
   const [password, setPassword] = useState('123456')
+  const [nickname, setNickname] = useState('')
+  const [smsCode, setSmsCode] = useState('')
+  const [codeCountdown, setCodeCountdown] = useState(0)
+  const [sendingCode, setSendingCode] = useState(false)
+  const [confirmPassword, setConfirmPassword] = useState('')
   const [passwordVisible, setPasswordVisible] = useState(false)
   const [agreed, setAgreed] = useState(true)
   const [submitting, setSubmitting] = useState(false)
 
   const notReady = () => toast('该功能暂未开放，请联系门店')
+
+  useEffect(() => {
+    if (codeCountdown <= 0) {
+      return
+    }
+    const timer = setTimeout(() => setCodeCountdown((value) => value - 1), 1000)
+    return () => clearTimeout(timer)
+  }, [codeCountdown])
+
+  const switchView = (next: LoginView) => {
+    if (submitting) {
+      return
+    }
+    setView(next)
+    setPasswordVisible(false)
+  }
 
   const ensureAgreed = () => {
     if (!agreed) {
@@ -100,6 +133,81 @@ export default function LoginPage() {
       leaveLoginPage()
     } catch (error) {
       toast(error instanceof Error ? error.message : '登录失败，请稍后重试')
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  const handleSendCode = async () => {
+    if (sendingCode || codeCountdown > 0) {
+      return
+    }
+
+    const account = phone.trim()
+    if (!PHONE_PATTERN.test(account)) {
+      toast('请输入正确的手机号')
+      return
+    }
+
+    setSendingCode(true)
+    try {
+      await sendRegisterSmsCode({ phone: account })
+      setCodeCountdown(CODE_RESEND_SECONDS)
+      toast('验证码已发送')
+    } catch (error) {
+      toast(error instanceof Error ? error.message : '验证码发送失败，请稍后重试')
+    } finally {
+      setSendingCode(false)
+    }
+  }
+
+  const handleRegister = async () => {
+    if (submitting) {
+      return
+    }
+
+    const account = phone.trim()
+    const name = nickname.trim()
+    if (!PHONE_PATTERN.test(account)) {
+      toast('请输入正确的手机号')
+      return
+    }
+    if (!SMS_CODE_PATTERN.test(smsCode.trim())) {
+      toast('请输入 6 位短信验证码')
+      return
+    }
+    if (!name) {
+      toast('请输入昵称')
+      return
+    }
+    if (name.length > 64) {
+      toast('昵称最长 64 个字符')
+      return
+    }
+    if (password.length < PASSWORD_MIN_LENGTH || password.length > PASSWORD_MAX_LENGTH) {
+      toast(`密码长度需为 ${PASSWORD_MIN_LENGTH}-${PASSWORD_MAX_LENGTH} 位`)
+      return
+    }
+    if (password !== confirmPassword) {
+      toast('两次输入的密码不一致')
+      return
+    }
+    if (!ensureAgreed()) {
+      return
+    }
+
+    setSubmitting(true)
+    try {
+      const { token } = await registerCustomer({
+        phone: account,
+        code: smsCode.trim(),
+        password,
+        nickname: name
+      })
+      await persistSession(token, account)
+      leaveLoginPage('注册成功')
+    } catch (error) {
+      toast(error instanceof Error ? error.message : '注册失败，请稍后重试')
     } finally {
       setSubmitting(false)
     }
@@ -174,65 +282,187 @@ export default function LoginPage() {
 
       {mode === 'password' ? (
         <View className='login-card'>
-          <View className='login-field'>
-            <Text className='login-field__label'>手机号码 / MOBILE PHONE</Text>
-            <View className='login-field__control'>
-              <View className='login-areacode' onClick={notReady}>
-                <Text className='login-areacode__text'>+86</Text>
-                <Text className='login-areacode__arrow'>⌄</Text>
+          {view === 'login' ? (
+            <>
+              <View className='login-field'>
+                <Text className='login-field__label'>手机号码 / MOBILE PHONE</Text>
+                <View className='login-field__control'>
+                  <View className='login-areacode' onClick={notReady}>
+                    <Text className='login-areacode__text'>+86</Text>
+                    <Text className='login-areacode__arrow'>⌄</Text>
+                  </View>
+                  <View className='login-areacode__divider' />
+                  <Input
+                    className='login-field__input'
+                    type='number'
+                    maxlength={11}
+                    value={phone}
+                    placeholder='请输入 11 位手机号码'
+                    placeholderClass='login-field__placeholder'
+                    onInput={(event) => setPhone(event.detail.value)}
+                  />
+                </View>
               </View>
-              <View className='login-areacode__divider' />
-              <Input
-                className='login-field__input'
-                type='number'
-                maxlength={11}
-                value={phone}
-                placeholder='请输入 11 位手机号码'
-                placeholderClass='login-field__placeholder'
-                onInput={(event) => setPhone(event.detail.value)}
-              />
-            </View>
-          </View>
 
-          <View className='login-field'>
-            <Text className='login-field__label'>登录密码 / PASSWORD</Text>
-            <View className='login-field__control'>
-              <Input
-                className='login-field__input'
-                password={!passwordVisible}
-                maxlength={32}
-                value={password}
-                placeholder='请输入登录密码'
-                placeholderClass='login-field__placeholder'
-                onInput={(event) => setPassword(event.detail.value)}
-              />
-              <Text
-                className='login-field__toggle'
-                onClick={() => setPasswordVisible((visible) => !visible)}
+              <View className='login-field'>
+                <Text className='login-field__label'>登录密码 / PASSWORD</Text>
+                <View className='login-field__control'>
+                  <Input
+                    className='login-field__input'
+                    password={!passwordVisible}
+                    maxlength={PASSWORD_MAX_LENGTH}
+                    value={password}
+                    placeholder='请输入登录密码'
+                    placeholderClass='login-field__placeholder'
+                    onInput={(event) => setPassword(event.detail.value)}
+                  />
+                  <Text
+                    className='login-field__toggle'
+                    onClick={() => setPasswordVisible((visible) => !visible)}
+                  >
+                    {passwordVisible ? '隐藏' : '显示'}
+                  </Text>
+                </View>
+              </View>
+
+              <View className='login-links'>
+                <Text className='login-links__muted' onClick={notReady}>
+                  忘记密码
+                </Text>
+                <Text className='login-links__primary' onClick={() => switchView('register')}>
+                  注册新账号
+                </Text>
+              </View>
+
+              <Button
+                className={`login-submit${submitting ? ' is-disabled' : ''}`}
+                loading={submitting}
+                disabled={submitting}
+                onClick={handlePasswordLogin}
               >
-                {passwordVisible ? '隐藏' : '显示'}
-              </Text>
-            </View>
-          </View>
+                <Text className='login-submit__text'>立即登录</Text>
+                {!submitting && <Text className='login-submit__arrow'>→</Text>}
+              </Button>
+            </>
+          ) : (
+            <>
+              <View className='login-field'>
+                <Text className='login-field__label'>昵称 / NICKNAME</Text>
+                <View className='login-field__control'>
+                  <Input
+                    className='login-field__input'
+                    maxlength={64}
+                    value={nickname}
+                    placeholder='请输入您的昵称'
+                    placeholderClass='login-field__placeholder'
+                    onInput={(event) => setNickname(event.detail.value)}
+                  />
+                </View>
+              </View>
 
-          <View className='login-links'>
-            <Text className='login-links__muted' onClick={notReady}>
-              忘记密码
-            </Text>
-            <Text className='login-links__primary' onClick={notReady}>
-              注册新账号
-            </Text>
-          </View>
+              <View className='login-field'>
+                <Text className='login-field__label'>手机号码 / MOBILE PHONE</Text>
+                <View className='login-field__control'>
+                  <View className='login-areacode' onClick={notReady}>
+                    <Text className='login-areacode__text'>+86</Text>
+                    <Text className='login-areacode__arrow'>⌄</Text>
+                  </View>
+                  <View className='login-areacode__divider' />
+                  <Input
+                    className='login-field__input'
+                    type='number'
+                    maxlength={11}
+                    value={phone}
+                    placeholder='请输入 11 位手机号码'
+                    placeholderClass='login-field__placeholder'
+                    onInput={(event) => setPhone(event.detail.value)}
+                  />
+                </View>
+              </View>
 
-          <Button
-            className={`login-submit${submitting ? ' is-disabled' : ''}`}
-            loading={submitting}
-            disabled={submitting}
-            onClick={handlePasswordLogin}
-          >
-            <Text className='login-submit__text'>立即登录</Text>
-            {!submitting && <Text className='login-submit__arrow'>→</Text>}
-          </Button>
+              <View className='login-field'>
+                <Text className='login-field__label'>短信验证码 / VERIFICATION CODE</Text>
+                <View className='login-field__control'>
+                  <Input
+                    className='login-field__input'
+                    type='number'
+                    maxlength={6}
+                    value={smsCode}
+                    placeholder='请输入 6 位验证码'
+                    placeholderClass='login-field__placeholder'
+                    onInput={(event) => setSmsCode(event.detail.value)}
+                  />
+                  <Text
+                    className={`login-code-btn${
+                      sendingCode || codeCountdown > 0 ? ' is-disabled' : ''
+                    }`}
+                    onClick={handleSendCode}
+                  >
+                    {sendingCode
+                      ? '发送中…'
+                      : codeCountdown > 0
+                        ? `${codeCountdown}s 后重发`
+                        : '获取验证码'}
+                  </Text>
+                </View>
+              </View>
+
+              <View className='login-field'>
+                <Text className='login-field__label'>设置密码 / PASSWORD</Text>
+                <View className='login-field__control'>
+                  <Input
+                    className='login-field__input'
+                    password={!passwordVisible}
+                    maxlength={PASSWORD_MAX_LENGTH}
+                    value={password}
+                    placeholder={`请输入 ${PASSWORD_MIN_LENGTH}-${PASSWORD_MAX_LENGTH} 位密码`}
+                    placeholderClass='login-field__placeholder'
+                    onInput={(event) => setPassword(event.detail.value)}
+                  />
+                  <Text
+                    className='login-field__toggle'
+                    onClick={() => setPasswordVisible((visible) => !visible)}
+                  >
+                    {passwordVisible ? '隐藏' : '显示'}
+                  </Text>
+                </View>
+              </View>
+
+              <View className='login-field'>
+                <Text className='login-field__label'>确认密码 / CONFIRM PASSWORD</Text>
+                <View className='login-field__control'>
+                  <Input
+                    className='login-field__input'
+                    password={!passwordVisible}
+                    maxlength={PASSWORD_MAX_LENGTH}
+                    value={confirmPassword}
+                    placeholder='请再次输入密码'
+                    placeholderClass='login-field__placeholder'
+                    onInput={(event) => setConfirmPassword(event.detail.value)}
+                  />
+                </View>
+              </View>
+
+              <View className='login-links'>
+                <Text className='login-links__muted' onClick={() => switchView('login')}>
+                  已有账号
+                </Text>
+                <Text className='login-links__primary' onClick={() => switchView('login')}>
+                  返回登录
+                </Text>
+              </View>
+
+              <Button
+                className={`login-submit${submitting ? ' is-disabled' : ''}`}
+                loading={submitting}
+                disabled={submitting}
+                onClick={handleRegister}
+              >
+                <Text className='login-submit__text'>立即注册</Text>
+                {!submitting && <Text className='login-submit__arrow'>→</Text>}
+              </Button>
+            </>
+          )}
         </View>
       ) : (
         <View className='login-card login-card--center'>

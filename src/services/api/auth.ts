@@ -4,10 +4,22 @@ import type {
   CustomerProfile,
   LoginRequest,
   LoginResponse,
+  RegisterRequest,
+  SmsCodeRequest,
   WechatPhoneLoginRequest
 } from '@/types'
 
 const AUTH_BASE = '/api/v1/customer/auth'
+
+/** 发送注册短信验证码（公开接口，60 秒内不可重复发送） */
+export function sendRegisterSmsCode(payload: SmsCodeRequest) {
+  return http.post<void>(`${AUTH_BASE}/sms-code`, payload, { skipAuth: true })
+}
+
+/** 手机号 + 短信验证码 + 密码自助注册（公开接口，注册成功即登录并返回 token） */
+export function registerCustomer(payload: RegisterRequest) {
+  return http.post<LoginResponse>(`${AUTH_BASE}/register`, payload, { skipAuth: true })
+}
 
 /** 手机号 + 密码登录（公开接口，无需携带 token） */
 export function loginByPassword(payload: LoginRequest) {

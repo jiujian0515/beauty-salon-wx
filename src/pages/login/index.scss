@@ -234,6 +234,20 @@
   }
 }
 
+.login-code-btn {
+  padding-left: 20px;
+  margin-left: 16px;
+  border-left: 1px solid var(--alm-outline-variant);
+  color: var(--alm-primary);
+  font-size: 24px;
+  font-weight: 600;
+  white-space: nowrap;
+
+  &.is-disabled {
+    color: var(--alm-outline);
+  }
+}
+
 .login-areacode {
   display: flex;
   align-items: center;

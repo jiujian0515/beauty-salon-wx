@@ -10,6 +10,24 @@ export type LoginRequest = {
   password: string
 }
 
+/** 发送注册短信验证码入参 */
+export type SmsCodeRequest = {
+  /** 手机号（后端校验 11 位大陆手机号） */
+  phone: string
+}
+
+/** 手机号 + 短信验证码 + 密码自助注册入参 */
+export type RegisterRequest = {
+  /** 手机号（后端校验 11 位大陆手机号） */
+  phone: string
+  /** 6 位短信验证码 */
+  code: string
+  /** 明文密码，6-32 位，由后端 BCrypt 加密 */
+  password: string
+  /** 昵称，最长 64 个字符 */
+  nickname: string
+}
+
 /** 微信手机号快速登录入参 */
 export type WechatPhoneLoginRequest = {
   /** wx.login() 返回的临时登录凭证，用于换取 openid */
