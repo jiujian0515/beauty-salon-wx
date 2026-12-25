@@ -9,6 +9,8 @@ import {
   loginByPassword,
   loginByWechatPhone,
   registerCustomer,
+  resetPassword,
+  sendPasswordResetSmsCode,
   sendRegisterSmsCode
 } from '@/services/api'
 import { useAuthStore } from '@/store/auth'
@@ -16,7 +18,7 @@ import { navigateBack, switchTab } from '@/utils/navigation'
 import './index.scss'
 
 type LoginMode = 'password' | 'wechat'
-type LoginView = 'login' | 'register'
+type LoginView = 'login' | 'register' | 'forgot'
 
 const PHONE_PATTERN = /^1[3-9]\d{9}$/
 const SMS_CODE_PATTERN = /^\d{6}$/
@@ -78,6 +80,11 @@ export default function LoginPage() {
   const [codeCountdown, setCodeCountdown] = useState(0)
   const [sendingCode, setSendingCode] = useState(false)
   const [confirmPassword, setConfirmPassword] = useState('')
+  const [forgotCode, setForgotCode] = useState('')
+  const [forgotCountdown, setForgotCountdown] = useState(0)
+  const [sendingForgotCode, setSendingForgotCode] = useState(false)
+  const [newPassword, setNewPassword] = useState('')
+  const [confirmNewPassword, setConfirmNewPassword] = useState('')
   const [passwordVisible, setPasswordVisible] = useState(false)
   const [agreed, setAgreed] = useState(true)
   const [submitting, setSubmitting] = useState(false)
@@ -91,6 +98,14 @@ export default function LoginPage() {
     const timer = setTimeout(() => setCodeCountdown((value) => value - 1), 1000)
     return () => clearTimeout(timer)
   }, [codeCountdown])
+
+  useEffect(() => {
+    if (forgotCountdown <= 0) {
+      return
+    }
+    const timer = setTimeout(() => setForgotCountdown((value) => value - 1), 1000)
+    return () => clearTimeout(timer)
+  }, [forgotCountdown])
 
   const switchView = (next: LoginView) => {
     if (submitting) {
@@ -158,6 +173,69 @@ export default function LoginPage() {
       toast(error instanceof Error ? error.message : '验证码发送失败，请稍后重试')
     } finally {
       setSendingCode(false)
+    }
+  }
+
+  const handleSendForgotCode = async () => {
+    if (sendingForgotCode || forgotCountdown > 0) {
+      return
+    }
+
+    const account = phone.trim()
+    if (!PHONE_PATTERN.test(account)) {
+      toast('请输入正确的手机号')
+      return
+    }
+
+    setSendingForgotCode(true)
+    try {
+      await sendPasswordResetSmsCode({ phone: account })
+      setForgotCountdown(CODE_RESEND_SECONDS)
+      toast('验证码已发送')
+    } catch (error) {
+      toast(error instanceof Error ? error.message : '验证码发送失败，请稍后重试')
+    } finally {
+      setSendingForgotCode(false)
+    }
+  }
+
+  const handleResetPassword = async () => {
+    if (submitting) {
+      return
+    }
+
+    const account = phone.trim()
+    if (!PHONE_PATTERN.test(account)) {
+      toast('请输入正确的手机号')
+      return
+    }
+    if (!SMS_CODE_PATTERN.test(forgotCode.trim())) {
+      toast('请输入 6 位短信验证码')
+      return
+    }
+    if (newPassword.length < PASSWORD_MIN_LENGTH || newPassword.length > PASSWORD_MAX_LENGTH) {
+      toast(`密码长度需为 ${PASSWORD_MIN_LENGTH}-${PASSWORD_MAX_LENGTH} 位`)
+      return
+    }
+    if (newPassword !== confirmNewPassword) {
+      toast('两次输入的密码不一致')
+      return
+    }
+
+    setSubmitting(true)
+    try {
+      await resetPassword({ phone: account, code: forgotCode.trim(), newPassword })
+      Taro.showToast({ title: '密码重置成功', icon: 'success', duration: 800 })
+      setForgotCode('')
+      setNewPassword('')
+      setConfirmNewPassword('')
+      setPassword('')
+      setView('login')
+    } catch (error) {
+      console.log('🚀 ~ handleResetPassword ~ error:', error)
+      toast(error instanceof Error ? error.message : '密码重置失败，请稍后重试')
+    } finally {
+      setSubmitting(false)
     }
   }
 
@@ -326,7 +404,7 @@ export default function LoginPage() {
               </View>
 
               <View className='login-links'>
-                <Text className='login-links__muted' onClick={notReady}>
+                <Text className='login-links__muted' onClick={() => switchView('forgot')}>
                   忘记密码
                 </Text>
                 <Text className='login-links__primary' onClick={() => switchView('register')}>
@@ -344,7 +422,7 @@ export default function LoginPage() {
                 {!submitting && <Text className='login-submit__arrow'>→</Text>}
               </Button>
             </>
-          ) : (
+          ) : view === 'register' ? (
             <>
               <View className='login-field'>
                 <Text className='login-field__label'>昵称 / NICKNAME</Text>
@@ -459,6 +537,110 @@ export default function LoginPage() {
                 onClick={handleRegister}
               >
                 <Text className='login-submit__text'>立即注册</Text>
+                {!submitting && <Text className='login-submit__arrow'>→</Text>}
+              </Button>
+            </>
+          ) : (
+            <>
+              <View className='login-field'>
+                <Text className='login-field__label'>手机号码 / MOBILE PHONE</Text>
+                <View className='login-field__control'>
+                  <View className='login-areacode' onClick={notReady}>
+                    <Text className='login-areacode__text'>+86</Text>
+                    <Text className='login-areacode__arrow'>⌄</Text>
+                  </View>
+                  <View className='login-areacode__divider' />
+                  <Input
+                    className='login-field__input'
+                    type='number'
+                    maxlength={11}
+                    value={phone}
+                    placeholder='请输入 11 位手机号码'
+                    placeholderClass='login-field__placeholder'
+                    onInput={(event) => setPhone(event.detail.value)}
+                  />
+                </View>
+              </View>
+
+              <View className='login-field'>
+                <Text className='login-field__label'>短信验证码 / VERIFICATION CODE</Text>
+                <View className='login-field__control'>
+                  <Input
+                    className='login-field__input'
+                    type='number'
+                    maxlength={6}
+                    value={forgotCode}
+                    placeholder='请输入 6 位验证码'
+                    placeholderClass='login-field__placeholder'
+                    onInput={(event) => setForgotCode(event.detail.value)}
+                  />
+                  <Text
+                    className={`login-code-btn${
+                      sendingForgotCode || forgotCountdown > 0 ? ' is-disabled' : ''
+                    }`}
+                    onClick={handleSendForgotCode}
+                  >
+                    {sendingForgotCode
+                      ? '发送中…'
+                      : forgotCountdown > 0
+                        ? `${forgotCountdown}s 后重发`
+                        : '获取验证码'}
+                  </Text>
+                </View>
+              </View>
+
+              <View className='login-field'>
+                <Text className='login-field__label'>新密码 / NEW PASSWORD</Text>
+                <View className='login-field__control'>
+                  <Input
+                    className='login-field__input'
+                    password={!passwordVisible}
+                    maxlength={PASSWORD_MAX_LENGTH}
+                    value={newPassword}
+                    placeholder={`请输入 ${PASSWORD_MIN_LENGTH}-${PASSWORD_MAX_LENGTH} 位新密码`}
+                    placeholderClass='login-field__placeholder'
+                    onInput={(event) => setNewPassword(event.detail.value)}
+                  />
+                  <Text
+                    className='login-field__toggle'
+                    onClick={() => setPasswordVisible((visible) => !visible)}
+                  >
+                    {passwordVisible ? '隐藏' : '显示'}
+                  </Text>
+                </View>
+              </View>
+
+              <View className='login-field'>
+                <Text className='login-field__label'>确认新密码 / CONFIRM PASSWORD</Text>
+                <View className='login-field__control'>
+                  <Input
+                    className='login-field__input'
+                    password={!passwordVisible}
+                    maxlength={PASSWORD_MAX_LENGTH}
+                    value={confirmNewPassword}
+                    placeholder='请再次输入新密码'
+                    placeholderClass='login-field__placeholder'
+                    onInput={(event) => setConfirmNewPassword(event.detail.value)}
+                  />
+                </View>
+              </View>
+
+              <View className='login-links'>
+                <Text className='login-links__muted' onClick={() => switchView('login')}>
+                  想起密码了
+                </Text>
+                <Text className='login-links__primary' onClick={() => switchView('login')}>
+                  返回登录
+                </Text>
+              </View>
+
+              <Button
+                className={`login-submit${submitting ? ' is-disabled' : ''}`}
+                loading={submitting}
+                disabled={submitting}
+                onClick={handleResetPassword}
+              >
+                <Text className='login-submit__text'>重置密码</Text>
                 {!submitting && <Text className='login-submit__arrow'>→</Text>}
               </Button>
             </>

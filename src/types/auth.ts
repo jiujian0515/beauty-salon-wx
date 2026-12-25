@@ -28,6 +28,24 @@ export type RegisterRequest = {
   nickname: string
 }
 
+/** 忘记密码（验证短信验证码并重置密码）入参 */
+export type ForgotPasswordRequest = {
+  /** 手机号（后端校验 11 位大陆手机号） */
+  phone: string
+  /** 6 位短信验证码 */
+  code: string
+  /** 新密码，6-32 位 */
+  newPassword: string
+}
+
+/** 已登录顾客修改密码入参 */
+export type ChangePasswordRequest = {
+  /** 当前登录密码，6-32 位 */
+  currentPassword: string
+  /** 新密码，6-32 位 */
+  newPassword: string
+}
+
 /** 微信手机号快速登录入参 */
 export type WechatPhoneLoginRequest = {
   /** wx.login() 返回的临时登录凭证，用于换取 openid */

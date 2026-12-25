@@ -1,18 +1,24 @@
 import { useCallback, useState } from 'react'
 import Taro, { useDidShow } from '@tarojs/taro'
-import { Image, Text, View } from '@tarojs/components'
+import { Image, Input, Text, View } from '@tarojs/components'
 import contactIcon from '@/assets/contact.png'
 import loginoutIcon from '@/assets/loginout.png'
 import passwordIcon from '@/assets/password.png'
 import reservationIcon from '@/assets/reservation.png'
 import { ROUTES } from '@/constants/routes'
-import { fetchCustomerProfile, logout } from '@/services/api'
+import { changePassword, fetchCustomerProfile, logout } from '@/services/api'
 import { useAuthStore } from '@/store/auth'
 import { switchTab } from '@/utils/navigation'
 import './index.scss'
 
 const SUPPORT_PHONE = '02162889920'
 const SUPPORT_PHONE_TEXT = '021-6288-9920'
+const PASSWORD_MIN_LENGTH = 6
+const PASSWORD_MAX_LENGTH = 32
+
+function toast(title: string) {
+  Taro.showToast({ title, icon: 'none' })
+}
 const POLICY = [
   { title: '提前 24 小时全额可退', desc: '在服务开始前 24 小时取消预约，已付定金将原路全额退回。' },
   {
@@ -35,7 +41,11 @@ export default function MinePage() {
   const [totalCount, setTotalCount] = useState(0)
   const [pendingCount, setPendingCount] = useState(0)
   const [unpaidCount, setUnpaidCount] = useState(0)
-  const [modal, setModal] = useState<'policy' | 'contact' | ''>('')
+  const [modal, setModal] = useState<'policy' | 'contact' | 'password' | ''>('')
+  const [currentPassword, setCurrentPassword] = useState('')
+  const [newPassword, setNewPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
+  const [submitting, setSubmitting] = useState(false)
 
   const loadProfile = useCallback(async () => {
     const store = useAuthStore.getState()
@@ -74,14 +84,55 @@ export default function MinePage() {
     })
   }
 
-  const changePassword = () => {
-    Taro.showModal({
-      title: '修改密码',
-      content: `为避免账号风险，请联系沙龙管家（${SUPPORT_PHONE_TEXT}）协助重置登录密码。`,
-      showCancel: false,
-      confirmText: '我知道了',
-      confirmColor: '#9b5d64'
-    })
+  const openChangePassword = () => {
+    setCurrentPassword('')
+    setNewPassword('')
+    setConfirmPassword('')
+    setModal('password')
+  }
+
+  const submitPassword = async () => {
+    if (submitting) {
+      return
+    }
+    if (
+      currentPassword.length < PASSWORD_MIN_LENGTH ||
+      currentPassword.length > PASSWORD_MAX_LENGTH
+    ) {
+      toast(`当前密码长度需为 ${PASSWORD_MIN_LENGTH}-${PASSWORD_MAX_LENGTH} 位`)
+      return
+    }
+    if (newPassword.length < PASSWORD_MIN_LENGTH || newPassword.length > PASSWORD_MAX_LENGTH) {
+      toast(`新密码长度需为 ${PASSWORD_MIN_LENGTH}-${PASSWORD_MAX_LENGTH} 位`)
+      return
+    }
+    if (newPassword !== confirmPassword) {
+      toast('两次输入的新密码不一致')
+      return
+    }
+
+    setSubmitting(true)
+    try {
+      await changePassword({ currentPassword, newPassword })
+      Taro.showToast({ title: '密码修改成功，请重新登录', icon: 'none', duration: 1200 })
+      setModal('')
+      setCurrentPassword('')
+      setNewPassword('')
+      setConfirmPassword('')
+      try {
+        await logout()
+      } catch {
+        // 服务端会话失效也应继续清理本地登录态
+      }
+      useAuthStore.getState().clearSession()
+      setTimeout(() => {
+        Taro.reLaunch({ url: ROUTES.LOGIN })
+      }, 800)
+    } catch (error) {
+      toast(error instanceof Error ? error.message : '密码修改失败，请稍后重试')
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   const signOut = async () => {
@@ -178,7 +229,7 @@ export default function MinePage() {
       <View className='mine-group'>
         <Text className='mine-group__label'>账户安全与服务设置</Text>
 
-        <View className='mine-item' onClick={changePassword}>
+        <View className='mine-item' onClick={openChangePassword}>
           <View className='mine-item__icon'>
             <Image className='mine-item__icon-img' src={passwordIcon} mode='aspectFit' />
           </View>
@@ -230,7 +281,11 @@ export default function MinePage() {
           <View className='mine-modal__panel' onClick={(event) => event.stopPropagation()}>
             <View className='mine-modal__head'>
               <Text className='mine-modal__title'>
-                {modal === 'policy' ? '预约退改与定金须知' : '联系沙龙客服'}
+                {modal === 'policy'
+                  ? '预约退改与定金须知'
+                  : modal === 'password'
+                    ? '修改密码'
+                    : '联系沙龙客服'}
               </Text>
               <Text className='mine-modal__close' onClick={() => setModal('')}>
                 ×
@@ -244,6 +299,60 @@ export default function MinePage() {
                   <Text className='mine-modal__row-desc'>{item.desc}</Text>
                 </View>
               ))
+            ) : modal === 'password' ? (
+              <View className='mine-pwd'>
+                <View className='mine-pwd__field'>
+                  <Text className='mine-pwd__label'>当前密码</Text>
+                  <Input
+                    className='mine-pwd__input'
+                    password
+                    maxlength={PASSWORD_MAX_LENGTH}
+                    value={currentPassword}
+                    placeholder='请输入当前登录密码'
+                    placeholderClass='mine-pwd__placeholder'
+                    onInput={(event) => setCurrentPassword(event.detail.value)}
+                  />
+                </View>
+
+                <View className='mine-pwd__field'>
+                  <Text className='mine-pwd__label'>新密码</Text>
+                  <Input
+                    className='mine-pwd__input'
+                    password
+                    maxlength={PASSWORD_MAX_LENGTH}
+                    value={newPassword}
+                    placeholder={`请输入 ${PASSWORD_MIN_LENGTH}-${PASSWORD_MAX_LENGTH} 位新密码`}
+                    placeholderClass='mine-pwd__placeholder'
+                    onInput={(event) => setNewPassword(event.detail.value)}
+                  />
+                </View>
+
+                <View className='mine-pwd__field'>
+                  <Text className='mine-pwd__label'>确认新密码</Text>
+                  <Input
+                    className='mine-pwd__input'
+                    password
+                    maxlength={PASSWORD_MAX_LENGTH}
+                    value={confirmPassword}
+                    placeholder='请再次输入新密码'
+                    placeholderClass='mine-pwd__placeholder'
+                    onInput={(event) => setConfirmPassword(event.detail.value)}
+                  />
+                </View>
+
+                <Text className='mine-pwd__hint'>
+                  微信快捷登录未设置密码的账号，请通过登录页「忘记密码」设置密码。
+                </Text>
+
+                <View
+                  className={`mine-modal__cta${submitting ? ' is-disabled' : ''}`}
+                  onClick={submitPassword}
+                >
+                  <Text className='mine-modal__cta-text'>
+                    {submitting ? '提交中…' : '确认修改'}
+                  </Text>
+                </View>
+              </View>
             ) : (
               <>
                 <View className='mine-modal__row'>
