@@ -1,27 +1,13 @@
 // 预约页：Atelier Morandi 设计语言（暖象牙底 + 莫兰迪梅子色）
 // 尺寸按 designWidth=750 编写（HTML 设计稿 375 宽的 2 倍）
 
-.booking-page {
-  --alm-surface: #fff8f7;
-  --alm-surface-low: #fef0f1;
-  --alm-surface-container: #f8ebec;
-  --alm-surface-high: #f2e5e6;
-  --alm-on-surface: #201a1b;
-  --alm-on-surface-variant: #524344;
-  --alm-outline: #847374;
-  --alm-outline-variant: #d6c2c3;
-  --alm-primary: #9b5d64;
-  --alm-primary-deep: #854e54;
-  --alm-secondary: #98434c;
-  --alm-tertiary: #495a51;
-  --alm-white: #fff;
-  --alm-serif: 'Bodoni Moda', 'Songti SC', 'STSong', georgia, serif;
+@use '../../styles/alm' as *;
 
-  box-sizing: border-box;
-  min-height: 100vh;
+.booking-page {
+  @include alm-tokens;
+  @include alm-page;
+
   padding: 0 40px calc(200px + env(safe-area-inset-bottom));
-  background: var(--alm-surface);
-  color: var(--alm-on-surface);
 }
 
 .booking-tip {
@@ -36,12 +22,10 @@
 
 // ---------- 服务信息 ----------
 .booking-card {
+  @include alm-card;
+
   padding: 28px 32px;
   margin-top: 24px;
-  background-color: var(--alm-white);
-  border: 1px solid rgb(155 93 100 / 12%);
-  border-radius: 20px;
-  box-shadow: 0 8px 24px rgb(44 37 38 / 4%);
 
   &__head {
     display: flex;
@@ -362,14 +346,9 @@
   }
 
   &__cta {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 88px;
-    padding: 0 32px;
+    @include alm-cta(88px, 0 32px);
+
     margin-left: 24px;
-    background-color: var(--alm-primary);
-    border-radius: 16px;
   }
 
   &__cta:active {
@@ -377,8 +356,6 @@
   }
 
   &__cta-text {
-    color: var(--alm-white);
-    font-size: 26px;
-    font-weight: 600;
+    @include alm-cta-text;
   }
 }

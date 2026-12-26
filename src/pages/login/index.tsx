@@ -73,8 +73,8 @@ async function persistSession(token: string, fallbackPhone = '') {
 export default function LoginPage() {
   const [mode, setMode] = useState<LoginMode>('password')
   const [view, setView] = useState<LoginView>('login')
-  const [phone, setPhone] = useState('17773026623')
-  const [password, setPassword] = useState('123456')
+  const [phone, setPhone] = useState('')
+  const [password, setPassword] = useState('')
   const [nickname, setNickname] = useState('')
   const [smsCode, setSmsCode] = useState('')
   const [codeCountdown, setCodeCountdown] = useState(0)
@@ -365,11 +365,6 @@ export default function LoginPage() {
               <View className='login-field'>
                 <Text className='login-field__label'>手机号码 / MOBILE PHONE</Text>
                 <View className='login-field__control'>
-                  <View className='login-areacode' onClick={notReady}>
-                    <Text className='login-areacode__text'>+86</Text>
-                    <Text className='login-areacode__arrow'>⌄</Text>
-                  </View>
-                  <View className='login-areacode__divider' />
                   <Input
                     className='login-field__input'
                     type='number'
@@ -441,11 +436,6 @@ export default function LoginPage() {
               <View className='login-field'>
                 <Text className='login-field__label'>手机号码 / MOBILE PHONE</Text>
                 <View className='login-field__control'>
-                  <View className='login-areacode' onClick={notReady}>
-                    <Text className='login-areacode__text'>+86</Text>
-                    <Text className='login-areacode__arrow'>⌄</Text>
-                  </View>
-                  <View className='login-areacode__divider' />
                   <Input
                     className='login-field__input'
                     type='number'
@@ -545,11 +535,6 @@ export default function LoginPage() {
               <View className='login-field'>
                 <Text className='login-field__label'>手机号码 / MOBILE PHONE</Text>
                 <View className='login-field__control'>
-                  <View className='login-areacode' onClick={notReady}>
-                    <Text className='login-areacode__text'>+86</Text>
-                    <Text className='login-areacode__arrow'>⌄</Text>
-                  </View>
-                  <View className='login-areacode__divider' />
                   <Input
                     className='login-field__input'
                     type='number'

@@ -1,27 +1,13 @@
 // 我的：Atelier Morandi 设计语言（暖象牙底 + 莫兰迪梅子色 + 编辑感衬线标题）
 // 尺寸按 designWidth=750 编写
 
-.mine-page {
-  --alm-surface: #fff8f7;
-  --alm-surface-low: #fef0f1;
-  --alm-surface-container: #f8ebec;
-  --alm-surface-high: #f2e5e6;
-  --alm-on-surface: #201a1b;
-  --alm-on-surface-variant: #524344;
-  --alm-outline: #847374;
-  --alm-outline-variant: #d6c2c3;
-  --alm-primary: #9b5d64;
-  --alm-primary-deep: #854e54;
-  --alm-secondary: #98434c;
-  --alm-tertiary: #495a51;
-  --alm-white: #fff;
-  --alm-serif: 'Bodoni Moda', 'Songti SC', 'STSong', georgia, serif;
+@use '../../styles/alm' as *;
 
-  box-sizing: border-box;
-  min-height: 100vh;
+.mine-page {
+  @include alm-tokens;
+  @include alm-page;
+
   padding: 24px 40px calc(48px + env(safe-area-inset-bottom));
-  background: var(--alm-surface);
-  color: var(--alm-on-surface);
 }
 
 // ---------- 页头 ----------
@@ -49,11 +35,9 @@
 
 // ---------- 资料卡 ----------
 .mine-card {
+  @include alm-card(20px, 0 12px 32px -6px rgb(44 37 38 / 5%), rgb(155 93 100 / 10%));
+
   padding: 32px;
-  background-color: var(--alm-white);
-  border: 1px solid rgb(155 93 100 / 12%);
-  border-radius: 20px;
-  box-shadow: 0 12px 32px -6px rgb(44 37 38 / 5%);
 
   &__profile {
     display: flex;
@@ -427,13 +411,9 @@
   }
 
   &__cta {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 88px;
+    @include alm-cta;
+
     margin-top: 24px;
-    background-color: var(--alm-primary);
-    border-radius: 16px;
   }
 
   &__cta:active {
@@ -441,9 +421,7 @@
   }
 
   &__cta-text {
-    color: var(--alm-white);
-    font-size: 26px;
-    font-weight: 600;
+    @include alm-cta-text;
   }
 
   &__cta.is-disabled {

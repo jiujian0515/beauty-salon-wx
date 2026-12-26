@@ -1,26 +1,13 @@
 // 支付页：沿用预约页 Atelier Morandi 设计语言（暖象牙底 + 莫兰迪梅子色）
 // 尺寸按 designWidth=750 编写
 
-.payment-page {
-  --alm-surface: #fff8f7;
-  --alm-surface-low: #fef0f1;
-  --alm-surface-high: #f2e5e6;
-  --alm-on-surface: #201a1b;
-  --alm-on-surface-variant: #524344;
-  --alm-outline: #847374;
-  --alm-outline-variant: #d6c2c3;
-  --alm-primary: #9b5d64;
-  --alm-primary-deep: #854e54;
-  --alm-secondary: #98434c;
-  --alm-tertiary: #495a51;
-  --alm-white: #fff;
-  --alm-serif: 'Bodoni Moda', 'Songti SC', 'STSong', georgia, serif;
+@use '../../styles/alm' as *;
 
-  box-sizing: border-box;
-  min-height: 100vh;
+.payment-page {
+  @include alm-tokens;
+  @include alm-page;
+
   padding: 0 40px calc(180px + env(safe-area-inset-bottom));
-  background: var(--alm-surface);
-  color: var(--alm-on-surface);
 }
 
 // ---------- 加载 / 失败 ----------
@@ -57,14 +44,9 @@
   }
 
   &__btn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 84px;
-    padding: 0 64px;
+    @include alm-cta(84px, 0 64px);
+
     margin-top: 48px;
-    background-color: var(--alm-primary);
-    border-radius: 16px;
   }
 
   &__btn:active {
@@ -72,9 +54,7 @@
   }
 
   &__btn-text {
-    color: var(--alm-white);
-    font-size: 26px;
-    font-weight: 600;
+    @include alm-cta-text;
   }
 }
 
@@ -115,11 +95,9 @@
 }
 
 .payment-card {
+  @include alm-card;
+
   padding: 32px;
-  background-color: var(--alm-white);
-  border: 1px solid rgb(155 93 100 / 12%);
-  border-radius: 20px;
-  box-shadow: 0 8px 24px rgb(44 37 38 / 4%);
 
   &__head {
     display: flex;
@@ -214,14 +192,9 @@
   }
 
   &__cta {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 88px;
-    padding: 0 56px;
+    @include alm-cta(88px, 0 56px);
+
     margin-left: 24px;
-    background-color: var(--alm-primary);
-    border-radius: 16px;
   }
 
   &__cta:active {
@@ -233,9 +206,7 @@
   }
 
   &__cta-text {
-    color: var(--alm-white);
-    font-size: 26px;
-    font-weight: 600;
+    @include alm-cta-text;
   }
 }
 
@@ -283,14 +254,12 @@
   }
 
   &__card {
+    @include alm-card;
+
     box-sizing: border-box;
     width: 100%;
     padding: 8px 32px;
     margin-top: 40px;
-    background-color: var(--alm-white);
-    border: 1px solid rgb(155 93 100 / 12%);
-    border-radius: 20px;
-    box-shadow: 0 8px 24px rgb(44 37 38 / 4%);
   }
 
   &__row {
@@ -335,15 +304,11 @@
   }
 
   &__btn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    @include alm-cta;
+
     box-sizing: border-box;
     width: 100%;
-    height: 88px;
     margin-top: 48px;
-    background-color: var(--alm-primary);
-    border-radius: 16px;
   }
 
   &__btn:active {
@@ -351,8 +316,6 @@
   }
 
   &__btn-text {
-    color: var(--alm-white);
-    font-size: 26px;
-    font-weight: 600;
+    @include alm-cta-text;
   }
 }

@@ -1,32 +1,15 @@
 // 登录页：Atelier Morandi 设计语言（暖象牙底 + 莫兰迪梅子色 + 编辑感衬线标题）
 // 尺寸按 designWidth=750 编写（HTML 设计稿 375 宽的 2 倍）
 
+@use '../../styles/alm' as *;
+
 .login-page {
-  // 页面级设计令牌，避免与全局 --bs-* 混用
-  --alm-surface: #fff8f7;
-  --alm-surface-low: #fef0f1;
-  --alm-surface-container: #f8ebec;
-  --alm-surface-high: #f2e5e6;
-  --alm-surface-highest: #eddfe0;
-  --alm-on-surface: #201a1b;
-  --alm-on-surface-variant: #524344;
-  --alm-outline: #847374;
-  --alm-outline-variant: #d6c2c3;
-  --alm-primary: #9b5d64;
-  --alm-primary-deep: #854e54;
-  --alm-secondary: #98434c;
-  --alm-tertiary: #495a51;
-  --alm-white: #fff;
-  --alm-wechat: #07c160;
-  --alm-serif: 'Bodoni Moda', 'Songti SC', 'STSong', georgia, serif;
+  @include alm-tokens;
+  @include alm-page;
 
   display: flex;
   flex-direction: column;
-  box-sizing: border-box;
-  min-height: 100vh;
   padding: 0 40px calc(40px + env(safe-area-inset-bottom));
-  background: var(--alm-surface);
-  color: var(--alm-on-surface);
 }
 
 // ---------- 品牌区 ----------
@@ -166,15 +149,14 @@
 
 // ---------- 卡片 ----------
 .login-card {
+  @include alm-card(
+    24px,
+    (0 24px 64px -8px rgb(44 37 38 / 6%), 0 4px 12px -2px rgb(155 93 100 / 4%))
+  );
+
   box-sizing: border-box;
   width: 100%;
   padding: 40px 32px 36px;
-  background-color: var(--alm-white);
-  border: 1px solid rgb(155 93 100 / 12%);
-  border-radius: 24px;
-  box-shadow:
-    0 24px 64px -8px rgb(44 37 38 / 6%),
-    0 4px 12px -2px rgb(155 93 100 / 4%);
 
   &--center {
     display: flex;
@@ -248,31 +230,6 @@
   }
 }
 
-.login-areacode {
-  display: flex;
-  align-items: center;
-  padding-right: 4px;
-
-  &__text {
-    color: var(--alm-on-surface);
-    font-size: 28px;
-    font-weight: 600;
-  }
-
-  &__arrow {
-    margin-left: 4px;
-    color: var(--alm-outline);
-    font-size: 20px;
-  }
-
-  &__divider {
-    width: 1px;
-    height: 32px;
-    margin: 0 20px 0 16px;
-    background-color: var(--alm-outline-variant);
-  }
-}
-
 // ---------- 辅助链接 ----------
 .login-links {
   display: flex;
@@ -294,22 +251,17 @@
 
 // ---------- 主按钮 ----------
 .login-submit {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  @include alm-cta(96px, 0);
+
   box-sizing: border-box;
   width: 100%;
-  height: 96px;
   margin-top: 24px;
-  padding: 0;
-  background-color: var(--alm-primary);
-  border-radius: 16px;
   box-shadow: 0 8px 24px rgb(155 93 100 / 18%);
   color: var(--alm-white);
   font-size: 26px;
   font-weight: 600;
-  letter-spacing: 2px;
   line-height: 96px;
+  letter-spacing: 2px;
 
   &::after {
     border: none;
@@ -325,8 +277,8 @@
   }
 
   &__text {
-    color: var(--alm-white);
-    font-size: 26px;
+    @include alm-cta-text;
+
     letter-spacing: 2px;
   }
 

@@ -1,0 +1,56 @@
+// Atelier Morandi 设计语言公共样式
+// 页面根选择器中 @include alm-tokens / alm-page，具体布局差异由页面自行补充
+
+@mixin alm-tokens {
+  // 页面级设计令牌，避免与全局 --bs-* 混用
+  --alm-surface: #fff8f7;
+  --alm-surface-low: #fef0f1;
+  --alm-surface-container: #f8ebec;
+  --alm-surface-high: #f2e5e6;
+  --alm-surface-highest: #eddfe0;
+  --alm-on-surface: #201a1b;
+  --alm-on-surface-variant: #524344;
+  --alm-outline: #847374;
+  --alm-outline-variant: #d6c2c3;
+  --alm-primary: #9b5d64;
+  --alm-primary-deep: #854e54;
+  --alm-secondary: #98434c;
+  --alm-tertiary: #495a51;
+  --alm-white: #fff;
+  --alm-wechat: #07c160;
+  --alm-serif: 'Bodoni Moda', 'Songti SC', 'STSong', georgia, serif;
+}
+
+@mixin alm-page {
+  box-sizing: border-box;
+  min-height: 100vh;
+  background: var(--alm-surface);
+  color: var(--alm-on-surface);
+}
+
+@mixin alm-card(
+  $radius: 20px,
+  $shadow: 0 8px 24px rgb(44 37 38 / 4%),
+  $border-color: rgb(155 93 100 / 12%)
+) {
+  background-color: var(--alm-white);
+  border: 1px solid $border-color;
+  border-radius: $radius;
+  box-shadow: $shadow;
+}
+
+@mixin alm-cta($height: 88px, $padding: 0) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: $height;
+  padding: $padding;
+  background-color: var(--alm-primary);
+  border-radius: 16px;
+}
+
+@mixin alm-cta-text {
+  color: var(--alm-white);
+  font-size: 26px;
+  font-weight: 600;
+}
